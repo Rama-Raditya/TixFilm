@@ -44,6 +44,181 @@ const genreColors = {
 const getGenreBadgeColor = (genre) =>
   genreColors[genre.trim()] || 'bg-slate-100 text-slate-600';
 
+// =========================================================================
+// HALAMAN: HOME (List Film)
+// DIPINDAHKAN KE LUAR App() agar tidak di-remount setiap render
+// sehingga search bar tidak kehilangan fokus saat mengetik
+// =========================================================================
+const HomeScreen = ({ searchQuery, setSearchQuery, moviesData, handleSelectMovie, featuredMovie }) => {
+  const filteredMovies = moviesData.filter(
+    (movie) =>
+      movie.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      movie.genre.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
+  return (
+    <div className="pb-24">
+      {/* ===== HEADER SECTION ===== */}
+      <div className="bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-800 px-4 pt-6 pb-10 md:px-8 md:pt-8 md:pb-14 rounded-b-[2rem]">
+        <div className="flex justify-between items-center mb-6">
+          <div>
+            <p className="text-blue-200 text-sm md:text-base">
+              Selamat datang,
+            </p>
+            <h1 className="text-2xl md:text-3xl font-bold text-white">
+              Hola Rama! 👋
+            </h1>
+          </div>
+          <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center text-white font-bold text-sm border border-white/30 shadow-lg">
+            RM
+          </div>
+        </div>
+
+        {/* Search */}
+        <div className="relative">
+          <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+            <Search size={18} className="text-blue-300" />
+          </div>
+          <input
+            type="text"
+            placeholder="Cari film, genre, atau aktor..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full pl-11 pr-4 py-3 bg-white/15 backdrop-blur-sm border border-white/20 rounded-2xl text-white placeholder-blue-200 focus:outline-none focus:ring-2 focus:ring-white/40 focus:bg-white/20 transition-all text-sm"
+          />
+        </div>
+      </div>
+
+      {/* ===== HERO / FEATURED MOVIE ===== */}
+      {!searchQuery && (
+        <div className="px-4 md:px-8 -mt-6">
+          <div
+            onClick={() => handleSelectMovie(featuredMovie)}
+            className="relative rounded-2xl overflow-hidden shadow-xl cursor-pointer group active:scale-[0.98] transition-transform duration-200"
+          >
+            <img
+              src={featuredMovie.poster}
+              alt={featuredMovie.title}
+              className="w-full h-44 md:h-56 object-cover group-hover:scale-105 transition-transform duration-500"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
+            <div className="absolute top-3 left-3">
+              <span className="bg-yellow-400 text-yellow-900 text-[10px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1">
+                <TrendingUp size={10} />
+                POPULER
+              </span>
+            </div>
+            <div className="absolute bottom-0 left-0 right-0 p-4">
+              <h3 className="text-white font-bold text-lg md:text-xl mb-1 drop-shadow-lg">
+                {featuredMovie.title}
+              </h3>
+              <div className="flex items-center gap-3 text-sm text-gray-200">
+                <span className="flex items-center gap-1">
+                  <Star
+                    size={12}
+                    className="text-yellow-400 fill-yellow-400"
+                  />
+                  {featuredMovie.rating}
+                </span>
+                <span className="flex items-center gap-1">
+                  <Clock size={12} />
+                  {featuredMovie.duration}
+                </span>
+              </div>
+            </div>
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-opacity">
+              <div className="w-14 h-14 bg-white/25 backdrop-blur-md rounded-full flex items-center justify-center">
+                <Play size={24} className="text-white ml-1" />
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ===== DAFTAR FILM ===== */}
+      <div className="px-4 md:px-8 mt-6">
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="text-lg md:text-xl font-bold text-slate-800 flex items-center gap-2">
+            <Film size={20} className="text-blue-500" />
+            {searchQuery ? 'Hasil Pencarian' : 'Sedang Tayang'}
+          </h2>
+          {!searchQuery && (
+            <span className="text-xs text-gray-400 font-medium">
+              {moviesData.length} film
+            </span>
+          )}
+        </div>
+
+        {filteredMovies.length === 0 ? (
+          <div className="text-center py-12 text-gray-500 bg-white rounded-2xl border border-dashed border-gray-200 shadow-sm">
+            <Search size={40} className="mx-auto mb-3 text-gray-300" />
+            <p className="font-medium">Film tidak ditemukan</p>
+            <p className="text-sm text-gray-400 mt-1">
+              Coba kata kunci lain!
+            </p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-4">
+            {filteredMovies.map((movie) => (
+              <div
+                key={movie.id}
+                onClick={() => handleSelectMovie(movie)}
+                className="bg-white rounded-2xl shadow-sm hover:shadow-lg border border-gray-100/80 overflow-hidden cursor-pointer active:scale-[0.97] transition-all duration-200 group"
+              >
+                {/* Poster */}
+                <div className="relative aspect-[3/4] overflow-hidden">
+                  <img
+                    src={movie.poster}
+                    alt={movie.title}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+                  {/* Rating badge */}
+                  <div className="absolute top-2 right-2 bg-black/50 backdrop-blur-sm text-white text-[10px] font-bold px-2 py-0.5 rounded-lg flex items-center gap-0.5">
+                    <Star
+                      size={10}
+                      className="text-yellow-400 fill-yellow-400"
+                    />
+                    {movie.rating}
+                  </div>
+                </div>
+                {/* Info */}
+                <div className="p-3">
+                  <h3 className="font-bold text-slate-800 text-sm leading-tight line-clamp-2 mb-1.5">
+                    {movie.title}
+                  </h3>
+                  {/* Genre badges */}
+                  <div className="flex flex-wrap gap-1 mb-2">
+                    {movie.genre.split(',').map((g) => (
+                      <span
+                        key={g.trim()}
+                        className={`text-[9px] font-semibold px-1.5 py-0.5 rounded-full ${getGenreBadgeColor(
+                          g
+                        )}`}
+                      >
+                        {g.trim()}
+                      </span>
+                    ))}
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs text-gray-400 flex items-center gap-1">
+                      <Clock size={10} />
+                      {movie.duration}
+                    </span>
+                    <span className="text-xs font-bold text-blue-600">
+                      Rp {(movie.price / 1000).toFixed(0)}K
+                    </span>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
 export default function App() {
   // --- STATE ROUTING & NAVIGASI ---
   const [activeTab, setActiveTab] = useState('home');
@@ -143,179 +318,6 @@ export default function App() {
   const featuredMovie = moviesData.reduce((a, b) =>
     a.rating >= b.rating ? a : b
   );
-
-  // =========================================================================
-  // HALAMAN: HOME (List Film)
-  // =========================================================================
-  const HomeScreen = () => {
-    const filteredMovies = moviesData.filter(
-      (movie) =>
-        movie.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        movie.genre.toLowerCase().includes(searchQuery.toLowerCase())
-    );
-
-    return (
-      <div className="pb-24">
-        {/* ===== HEADER SECTION ===== */}
-        <div className="bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-800 px-4 pt-6 pb-10 md:px-8 md:pt-8 md:pb-14 rounded-b-[2rem]">
-          <div className="flex justify-between items-center mb-6">
-            <div>
-              <p className="text-blue-200 text-sm md:text-base">
-                Selamat datang,
-              </p>
-              <h1 className="text-2xl md:text-3xl font-bold text-white">
-                Hola Rama! 👋
-              </h1>
-            </div>
-            <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center text-white font-bold text-sm border border-white/30 shadow-lg">
-              RM
-            </div>
-          </div>
-
-          {/* Search */}
-          <div className="relative">
-            <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-              <Search size={18} className="text-blue-300" />
-            </div>
-            <input
-              type="text"
-              placeholder="Cari film, genre, atau aktor..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-11 pr-4 py-3 bg-white/15 backdrop-blur-sm border border-white/20 rounded-2xl text-white placeholder-blue-200 focus:outline-none focus:ring-2 focus:ring-white/40 focus:bg-white/20 transition-all text-sm"
-            />
-          </div>
-        </div>
-
-        {/* ===== HERO / FEATURED MOVIE ===== */}
-        {!searchQuery && (
-          <div className="px-4 md:px-8 -mt-6">
-            <div
-              onClick={() => handleSelectMovie(featuredMovie)}
-              className="relative rounded-2xl overflow-hidden shadow-xl cursor-pointer group active:scale-[0.98] transition-transform duration-200"
-            >
-              <img
-                src={featuredMovie.poster}
-                alt={featuredMovie.title}
-                className="w-full h-44 md:h-56 object-cover group-hover:scale-105 transition-transform duration-500"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
-              <div className="absolute top-3 left-3">
-                <span className="bg-yellow-400 text-yellow-900 text-[10px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1">
-                  <TrendingUp size={10} />
-                  POPULER
-                </span>
-              </div>
-              <div className="absolute bottom-0 left-0 right-0 p-4">
-                <h3 className="text-white font-bold text-lg md:text-xl mb-1 drop-shadow-lg">
-                  {featuredMovie.title}
-                </h3>
-                <div className="flex items-center gap-3 text-sm text-gray-200">
-                  <span className="flex items-center gap-1">
-                    <Star
-                      size={12}
-                      className="text-yellow-400 fill-yellow-400"
-                    />
-                    {featuredMovie.rating}
-                  </span>
-                  <span className="flex items-center gap-1">
-                    <Clock size={12} />
-                    {featuredMovie.duration}
-                  </span>
-                </div>
-              </div>
-              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-opacity">
-                <div className="w-14 h-14 bg-white/25 backdrop-blur-md rounded-full flex items-center justify-center">
-                  <Play size={24} className="text-white ml-1" />
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* ===== DAFTAR FILM ===== */}
-        <div className="px-4 md:px-8 mt-6">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg md:text-xl font-bold text-slate-800 flex items-center gap-2">
-              <Film size={20} className="text-blue-500" />
-              {searchQuery ? 'Hasil Pencarian' : 'Sedang Tayang'}
-            </h2>
-            {!searchQuery && (
-              <span className="text-xs text-gray-400 font-medium">
-                {moviesData.length} film
-              </span>
-            )}
-          </div>
-
-          {filteredMovies.length === 0 ? (
-            <div className="text-center py-12 text-gray-500 bg-white rounded-2xl border border-dashed border-gray-200 shadow-sm">
-              <Search size={40} className="mx-auto mb-3 text-gray-300" />
-              <p className="font-medium">Film tidak ditemukan</p>
-              <p className="text-sm text-gray-400 mt-1">
-                Coba kata kunci lain!
-              </p>
-            </div>
-          ) : (
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-4">
-              {filteredMovies.map((movie) => (
-                <div
-                  key={movie.id}
-                  onClick={() => handleSelectMovie(movie)}
-                  className="bg-white rounded-2xl shadow-sm hover:shadow-lg border border-gray-100/80 overflow-hidden cursor-pointer active:scale-[0.97] transition-all duration-200 group"
-                >
-                  {/* Poster */}
-                  <div className="relative aspect-[3/4] overflow-hidden">
-                    <img
-                      src={movie.poster}
-                      alt={movie.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-                    {/* Rating badge */}
-                    <div className="absolute top-2 right-2 bg-black/50 backdrop-blur-sm text-white text-[10px] font-bold px-2 py-0.5 rounded-lg flex items-center gap-0.5">
-                      <Star
-                        size={10}
-                        className="text-yellow-400 fill-yellow-400"
-                      />
-                      {movie.rating}
-                    </div>
-                  </div>
-                  {/* Info */}
-                  <div className="p-3">
-                    <h3 className="font-bold text-slate-800 text-sm leading-tight line-clamp-2 mb-1.5">
-                      {movie.title}
-                    </h3>
-                    {/* Genre badges */}
-                    <div className="flex flex-wrap gap-1 mb-2">
-                      {movie.genre.split(',').map((g) => (
-                        <span
-                          key={g.trim()}
-                          className={`text-[9px] font-semibold px-1.5 py-0.5 rounded-full ${getGenreBadgeColor(
-                            g
-                          )}`}
-                        >
-                          {g.trim()}
-                        </span>
-                      ))}
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs text-gray-400 flex items-center gap-1">
-                        <Clock size={10} />
-                        {movie.duration}
-                      </span>
-                      <span className="text-xs font-bold text-blue-600">
-                        Rp {(movie.price / 1000).toFixed(0)}K
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      </div>
-    );
-  };
 
   // =========================================================================
   // HALAMAN: DETAIL FILM
@@ -621,7 +623,7 @@ export default function App() {
             {
               icon: <Bell size={18} />,
               label: 'Notifikasi',
-              color: 'bg-purple-50 text-purple-500',
+              color: 'bg-amber-50 text-amber-500',
             },
             {
               icon: <Settings size={18} />,
@@ -669,7 +671,15 @@ export default function App() {
         <div key={pageKey} className="animate-slideIn">
           {currentPage === 'list' && (
             <>
-              {activeTab === 'home' && <HomeScreen />}
+              {activeTab === 'home' && (
+                <HomeScreen
+                  searchQuery={searchQuery}
+                  setSearchQuery={setSearchQuery}
+                  moviesData={moviesData}
+                  handleSelectMovie={handleSelectMovie}
+                  featuredMovie={featuredMovie}
+                />
+              )}
               {activeTab === 'tickets' && <TicketScreen />}
               {activeTab === 'profile' && <ProfileScreen />}
             </>
